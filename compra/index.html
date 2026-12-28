@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La compra</title>
-<meta name="theme-color" content="#2F7D4F">
+<meta name="theme-color" content="#EEF3EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121A15" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -33,7 +34,7 @@
   --s1:.5rem; --s2:1rem; --s3:1.5rem; --s4:2rem;   /* 8 / 16 / 24 / 32 px */
   --tap:2.75rem;                                    /* 44 px: ley de Fitts */
   --row:3.5rem;                                     /* 56 px de alto de fila */
-  --tabs-h:4rem;
+  --bar-h:4rem;
   --r:.875rem;
   color-scheme:light dark;
 }
@@ -43,17 +44,21 @@
 }
 *{box-sizing:border-box}
 html{font-size:100%}
+/* La página no se desplaza: solo lo hace la zona central (main). La cabecera y la barra inferior
+   ocupan su sitio en la columna, así que no pueden quedarse flotando ni tapar productos. */
+html,body{height:100%;overflow:hidden}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
   -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent}
-body{min-height:100dvh;line-height:1.6}
+body{line-height:1.6}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
+svg{display:block;flex:none}
 :focus-visible{outline:.1875rem solid var(--ink);outline-offset:.125rem}
 [hidden]{display:none!important}
 h1,h2{line-height:1.15}
 
 /* ---------- Pantallas de acceso y configuración ---------- */
-.screen{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;
+.screen{height:100%;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;
   padding:calc(env(safe-area-inset-top) + var(--s4)) var(--s3) calc(env(safe-area-inset-bottom) + var(--s4));
   max-width:30rem;margin:0 auto}
 .screen h1{font-size:2.5rem;letter-spacing:-.02em;font-weight:800;margin:0 0 var(--s1);color:var(--green)}
@@ -68,40 +73,40 @@ h1,h2{line-height:1.15}
 .err{color:var(--danger);min-height:1.6em;margin-top:var(--s2)!important}
 
 /* ---------- Cabecera y filtros (zona superior fija) ---------- */
-.top{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + var(--s2)) var(--s2) var(--s1);
-  background:color-mix(in srgb,var(--bg) 90%,transparent);
-  backdrop-filter:blur(.875rem);-webkit-backdrop-filter:blur(.875rem)}
+#v-main{height:100%;display:flex;flex-direction:column}
+.top{flex:none;padding:calc(env(safe-area-inset-top) + var(--s1)) var(--s2) var(--s2);background:var(--bg)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);max-width:40rem;margin:0 auto}
-.top h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:-.02em}
-.top p{margin:0;color:var(--muted);font-size:.9375rem}
+.top h1{margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
+.top p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.4}
 .acciones{display:flex;align-items:center;gap:var(--s1);flex:none}
-.icono{width:var(--tap);height:var(--tap);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-  flex:none;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 .09375rem var(--line);text-decoration:none}
-.icono svg{width:1.375rem;height:1.375rem}
 .avatar{width:var(--tap);height:var(--tap);border-radius:50%;border:0;background:var(--green);
   color:var(--on-green);font-weight:750;font-size:1.0625rem;flex:none}
 .filters{display:flex;gap:var(--s1);max-width:40rem;margin:var(--s1) auto 0}
 .searchwrap{position:relative;flex:1 1 auto;min-width:0}
-.searchwrap input{width:100%;min-height:var(--tap);padding:0 var(--tap) 0 var(--s2);border-radius:var(--r);
+.searchwrap input{width:100%;min-height:var(--tap);padding:0 var(--tap) 0 2.75rem;border-radius:var(--r);
   border:0;box-shadow:inset 0 0 0 .09375rem var(--line);background:var(--surface);font-size:1rem;
   -webkit-appearance:none;appearance:none}
 .searchwrap input::-webkit-search-cancel-button{display:none}
-#search-clear{position:absolute;right:0;top:0;width:var(--tap);height:var(--tap);border:0;background:none;
-  color:var(--muted);font-size:1.375rem;line-height:1;border-radius:50%}
-#filter-cat{flex:0 0 auto;max-width:9rem;min-height:var(--tap);padding:0 var(--s1) 0 var(--s2);
-  border:0;box-shadow:inset 0 0 0 .09375rem var(--line);border-radius:var(--r);background:var(--surface);font-size:1rem}
+#search-clear{position:absolute;right:0;top:0;width:var(--tap);height:var(--tap);border:0;background:none;padding:0;
+  display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.lupa{position:absolute;left:.875rem;top:.8125rem;color:var(--muted);pointer-events:none}
+#filter-cat{flex:0 1 auto;width:7.5rem;min-height:var(--tap);padding:0 2rem 0 var(--s2);
+  -webkit-appearance:none;appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--ink);
+  border:0;box-shadow:inset 0 0 0 .09375rem var(--line);border-radius:var(--r);font-size:1rem;background:var(--surface) no-repeat right .75rem center/.75rem
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%237C8C82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .offline{max-width:40rem;margin:var(--s1) auto 0;padding:var(--s1) var(--s2);border-radius:var(--r);
   background:var(--lemon-soft);font-size:.875rem}
 
-main{padding:var(--s1) var(--s2) calc(var(--tabs-h) + env(safe-area-inset-bottom) + var(--s4) + var(--s4));
-  max-width:40rem;margin:0 auto}
+main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 max(var(--s2),calc((100% - 38rem) / 2)) var(--s3)}
+main > div:focus-visible{outline-offset:-.1875rem}
 
 /* ---------- Bloques de categoría ---------- */
-.cat-block{margin:var(--s3) 0 0;content-visibility:auto;contain-intrinsic-size:auto 12rem}
+.cat-block{padding:0 0 var(--s3);content-visibility:auto;contain-intrinsic-size:auto 12rem}
 .tag{display:flex;align-items:center;gap:var(--s1);min-height:var(--tap);padding:0 var(--s2) 0 var(--s1);
   border-radius:.5rem 1.25rem 1.25rem .5rem;background:color-mix(in srgb,var(--c) 18%,var(--surface));
   border-left:.3125rem solid var(--c);font-weight:700;font-size:.9375rem;margin:0 0 var(--s1);
-  width:fit-content;max-width:100%;list-style:none}
+  width:fit-content;max-width:100%;line-height:1.3;list-style:none}
 summary.tag::-webkit-details-marker{display:none}
 .tag .n{font-weight:500;color:var(--muted);margin-left:auto;padding-left:var(--s1)}
 .tag .chev{flex:none;transition:transform .14s;color:var(--muted)}
@@ -109,20 +114,19 @@ details[open] > .tag .chev{transform:rotate(90deg)}
 
 /* ---------- Filas ---------- */
 ul{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:var(--r);overflow:hidden}
-li{display:flex;align-items:center;gap:var(--s1);padding:var(--s1);min-height:var(--row);
+li{display:flex;align-items:center;gap:var(--s1);padding:0 var(--s1);min-height:var(--row);
   transition:opacity .16s}
 .body{flex:1 1 auto;min-width:0;background:none;border:0;text-align:left;
-  padding:var(--s1) 0;min-height:var(--row);display:flex;flex-direction:column;justify-content:center;border-radius:.5rem}
-.name{position:relative;display:inline-block;max-width:100%;font-size:1.0625rem;font-weight:560;line-height:1.3}
-.name::after{content:"";position:absolute;left:0;right:0;top:.6em;height:.125rem;background:currentColor;
-  transform:scaleX(0);transform-origin:left;transition:transform .16s}
+  padding:var(--s1);min-height:var(--row);display:flex;flex-direction:column;justify-content:center;border-radius:.5rem}
+.check + .body,.emo + .body{padding-left:0}
+.name{font-size:1.0625rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 li.done{opacity:.55}
-li.done .name::after{transform:scaleX(1)}
+li.done .name{text-decoration:line-through;text-decoration-thickness:.125rem}
 .qty{margin-left:.5rem;font-weight:700;color:var(--green)}
-.meta{display:block;font-size:.875rem;color:var(--muted);line-height:1.6;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.who{font-size:.8125rem;color:var(--muted);flex:none}
-.emo{flex:none;width:var(--s3);text-align:center}
+.meta{display:block;font-size:.875rem;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.who{font-size:.875rem;color:var(--muted);flex:none;max-width:5.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:var(--s1)}
+.emo{flex:none;width:2.25rem;height:2.25rem;border-radius:.75rem;display:grid;place-items:center;font-size:1.125rem;line-height:1;
+  background:color-mix(in srgb,var(--c) 18%,var(--surface))}
 
 .check{width:var(--tap);height:var(--tap);border:0;background:none;flex:none;
   display:grid;place-items:center;padding:0;position:relative;border-radius:50%}
@@ -137,50 +141,66 @@ li.done .check svg{opacity:1}
 .add{width:var(--tap);height:var(--tap);border:0;background:none;flex:none;
   display:grid;place-items:center;padding:0;border-radius:50%;color:var(--green)}
 .add i{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--green);color:var(--on-green);
-  display:grid;place-items:center;font-size:1.5rem;line-height:1;font-style:normal}
+  display:grid;place-items:center}
 .del{width:var(--tap);height:var(--tap);border:0;background:none;color:var(--muted);
-  font-size:1.375rem;line-height:1;flex:none;padding:0;border-radius:50%}
-.pill{font-size:.8125rem;color:var(--green);box-shadow:inset 0 0 0 .09375rem currentColor;
-  border-radius:99px;padding:.125rem .5rem;flex:none}
-.due{font-size:.75rem;font-weight:700;color:var(--ink);background:var(--lemon);border-radius:99px;
-  padding:.125rem .5rem;flex:none}
+  display:grid;place-items:center;flex:none;padding:0;border-radius:50%}
+.pill{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;color:var(--green);flex:none;padding-right:var(--s1)}
+.due{display:inline-block;font-size:.8125rem;font-weight:700;line-height:1.5;color:#18241D;background:var(--lemon);border-radius:99px;
+  padding:0 .5rem;margin-right:.375rem}
 
 /* ---------- Avisos y bloques informativos ---------- */
-.banner{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0 0;padding:var(--s1) var(--s2);
+.banner{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s1) var(--s2);
   min-height:var(--tap);border-radius:var(--r);background:var(--lemon-soft);border:0;width:100%;text-align:left}
-.banner b{display:block}
+.banner b{display:block;color:var(--ink)}
 .banner span{font-size:.875rem;color:var(--muted)}
 .banner .go{margin-left:auto;font-weight:700;color:var(--green);flex:none}
-.sug{margin-top:var(--s2)}
+.sug{margin-bottom:var(--s3)}
 .sug-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s1);margin:0 0 var(--s1)}
 .sug-head h2{margin:0;font-size:1.375rem;font-weight:800;letter-spacing:-.01em}
 .sug-head button{border:0;background:none;color:var(--green);font-weight:700;min-height:var(--tap);
   padding:0 var(--s1);border-radius:.5rem}
 .sug ul{box-shadow:inset 0 0 0 .125rem var(--lemon)}
-.hint{margin:var(--s2) 0 0;font-size:.875rem;color:var(--muted)}
+.hint{margin:0 0 var(--s2);font-size:.875rem;color:var(--muted)}
 .hint button{border:0;background:none;color:var(--green);font-weight:700;min-height:var(--tap);padding:0 var(--s1)}
 .empty{text-align:center;color:var(--muted);padding:var(--s4) var(--s3)}
 .empty b{display:block;color:var(--ink);font-size:1.25rem;margin-bottom:var(--s1)}
 
 /* ---------- Botón añadir y pestañas ---------- */
-#fab{position:fixed;right:var(--s2);bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom) + var(--s2));
-  z-index:6;width:3.5rem;height:3.5rem;border-radius:1.25rem;border:0;
-  background:var(--green);color:var(--on-green);font-size:2rem;line-height:1;
-  box-shadow:0 .5rem 1.25rem -.375rem color-mix(in srgb,var(--green) 70%,transparent)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--surface);
-  box-shadow:0 -.0625rem 0 var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;min-width:0;min-height:var(--tabs-h);border:0;background:none;font-weight:600;
-  font-size:clamp(.75rem,3.6vw,1rem);color:var(--muted);line-height:1.2;text-align:center;
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem;padding:0 .25rem}
-.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 .1875rem 0 var(--green)}
-.badge{background:var(--lemon);color:#18241D;border-radius:99px;font-size:.75rem;font-weight:800;padding:0 .5rem}
+.dock{position:relative;flex:none;background:var(--surface);box-shadow:0 -.0625rem 0 var(--line);
+  padding:0 var(--s1) env(safe-area-inset-bottom)}
+.dock-in{display:flex;align-items:center;gap:var(--s1);max-width:40rem;margin:0 auto;min-height:var(--bar-h)}
+.tabs{flex:1 1 auto;min-width:0;display:flex}
+.tabs button{flex:1 1 0;min-width:0;min-height:var(--bar-h);border:0;background:none;padding:0 .125rem;border-radius:.75rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;
+  font-weight:600;font-size:clamp(.75rem,3.4vw,.875rem);line-height:1.3;color:var(--muted)}
+.tabs .ic{position:relative;display:grid;place-items:center;width:3.5rem;height:1.75rem;border-radius:99px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:750}
+.tabs button[aria-selected="true"] .ic{background:color-mix(in srgb,var(--green) 20%,var(--surface));color:var(--green)}
+.badge{position:absolute;top:-.25rem;left:2.125rem;min-width:1.25rem;background:var(--lemon);color:#18241D;border-radius:99px;
+  font-size:.75rem;font-weight:800;line-height:1.25rem;padding:0 .3125rem;text-align:center}
+#fab{flex:none;width:3.25rem;height:3.25rem;border-radius:1rem;border:0;padding:0;display:grid;place-items:center;
+  background:var(--green);color:var(--on-green)}
+@media (max-height:30rem){ /* zoom alto o móvil en horizontal: más sitio para la lista */
+  .top p{display:none} .top h1{font-size:1.25rem} .top{padding-bottom:var(--s1)}
+  .tabs .ic{display:none} :root{--bar-h:3.25rem} #fab{height:2.75rem}
+}
+@media (max-width:18rem){ /* zoom del 200 % en el móvil: se reparte en más líneas para que nada se pise */
+  .filters{flex-wrap:wrap} .searchwrap,#filter-cat{flex:1 1 100%;width:100%}
+  .dock{padding-left:0;padding-right:0} .dock-in{gap:0} .tabs button{padding:0}
+  .tabs .ic{display:grid;width:2.75rem} .badge{left:1.5rem}
+  .tabs .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .week-head,.sug-head{flex-wrap:wrap} .week-head .n{margin-left:1.25rem}
+  .emo{display:none} .emo + .body{padding-left:var(--s1)}
+  li{flex-wrap:wrap} .body{flex-basis:55%} .who,.pill{flex:1 1 100%;max-width:none;padding:0 var(--s1) var(--s1)}
+  li .del,li .add{order:1} li .who{order:2} .pill{order:2}
+}
 
 /* ---------- Hoja inferior ---------- */
-#sheet-bg{position:fixed;inset:0;z-index:20;background:rgba(10,20,14,.45);opacity:0;
-  pointer-events:none;transition:opacity .16s}
-#sheet-bg.open{opacity:1;pointer-events:auto}
+/* Cerrado no lleva color: el iPhone lo usaría para teñir la barra de estado. */
+#sheet-bg{position:fixed;inset:0;z-index:20;visibility:hidden;opacity:0}
+#sheet-bg.open{visibility:visible;opacity:1;background:rgba(10,20,14,.45);transition:opacity .16s}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:40rem;margin:0 auto;max-height:92dvh;
-  overflow:auto;background:var(--surface);border-radius:1.25rem 1.25rem 0 0;
+  overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:1.25rem 1.25rem 0 0;
   padding:var(--s1) var(--s2) calc(env(safe-area-inset-bottom) + var(--s2));
   transform:translateY(105%);transition:transform .18s ease-out;visibility:hidden}
 #sheet.open{transform:none;visibility:visible}
@@ -221,23 +241,25 @@ legend{font-size:.875rem;color:var(--muted);font-weight:600;margin-bottom:var(--
   font-size:.875rem;line-height:1.6;color:var(--muted)}
 .hist-note b{color:var(--ink);font-weight:650}
 
-#toast{position:fixed;left:var(--s2);right:var(--s2);
-  bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom) + var(--s4) + var(--s3));
-  z-index:30;max-width:32rem;margin:0 auto;display:flex;align-items:center;gap:var(--s2);
+#toast{position:absolute;left:var(--s2);right:var(--s2);bottom:calc(100% + var(--s1));
+  z-index:6;max-width:32rem;margin:0 auto;overflow-wrap:anywhere;display:flex;align-items:center;gap:var(--s2);
   padding:var(--s1) var(--s2);border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:.9375rem}
-#toast button{margin-left:auto;border:0;background:none;color:var(--lemon);font-weight:750;
+#toast button{margin-left:auto;flex:none;border:0;background:none;color:var(--lemon);font-weight:750;
   min-height:var(--tap);padding:0 var(--s1);border-radius:.5rem}
 #toast button:focus-visible{outline-color:var(--lemon)}
 
 /* ---------- Histórico ---------- */
-.week{margin:var(--s3) 0 0;content-visibility:auto;contain-intrinsic-size:auto 12rem}
+.week{padding:0 0 var(--s2);content-visibility:auto;contain-intrinsic-size:auto 12rem}
 .week-head{display:flex;align-items:center;gap:var(--s1);min-height:var(--tap);margin-bottom:var(--s1);
   list-style:none;font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
 .week-head::-webkit-details-marker{display:none}
 .week-head .n{font-size:.875rem;font-weight:500;color:var(--muted);margin-left:auto;white-space:nowrap}
 .week-head .chev{color:var(--muted);transition:transform .14s;flex:none}
 details[open] > .week-head .chev{transform:rotate(90deg)}
-.more{display:flex;align-items:center;justify-content:center;margin:var(--s3) auto 0;border:0;
+.day{margin:0 0 var(--s1);padding-left:var(--s1);font-size:.9375rem;font-weight:650;line-height:1.6;color:var(--muted)}
+.day::first-letter{text-transform:uppercase}
+.day + ul{margin-bottom:var(--s2)}
+.more{display:flex;align-items:center;justify-content:center;margin:var(--s1) auto var(--s2);border:0;
   box-shadow:inset 0 0 0 .09375rem var(--line);background:var(--surface);border-radius:.75rem;
   min-height:var(--tap);padding:0 var(--s3);font-weight:600}
 
@@ -276,8 +298,9 @@ details[open] > .week-head .chev{transform:rotate(90deg)}
     </div>
     <div class="filters">
       <div class="searchwrap">
-        <input id="search" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off" enterkeyhint="search">
-        <button id="search-clear" aria-label="Borrar la búsqueda" hidden>×</button>
+        <svg class="lupa" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input id="search" type="search" placeholder="Buscar" aria-label="Buscar producto" autocomplete="off" enterkeyhint="search">
+        <button id="search-clear" aria-label="Borrar la búsqueda" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
       </div>
       <select id="filter-cat" aria-label="Filtrar por categoría"></select>
     </div>
@@ -290,12 +313,17 @@ details[open] > .week-head .chev{transform:rotate(90deg)}
     <div id="tab-hist" role="tabpanel" aria-labelledby="t-hist" tabindex="0" hidden></div>
   </main>
 
-  <button id="fab" aria-label="Añadir producto">+</button>
-  <nav class="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" id="t-lista" data-tab="lista" aria-controls="tab-lista" aria-selected="true">Lista</button>
-    <button role="tab" id="t-hab" data-tab="hab" aria-controls="tab-hab" aria-selected="false" tabindex="-1">Habituales <span class="badge" id="badge" hidden></span></button>
-    <button role="tab" id="t-hist" data-tab="hist" aria-controls="tab-hist" aria-selected="false" tabindex="-1">Histórico</button>
-  </nav>
+  <div class="dock">
+    <div id="toast" hidden role="status"><span id="toast-msg"></span><button id="toast-undo">Deshacer</button></div>
+    <div class="dock-in">
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button role="tab" id="t-lista" data-tab="lista" aria-controls="tab-lista" aria-selected="true"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6H20M9.5 12H20M9.5 18H20M4 6l.8.8L6.5 5M4 12l.8.8L6.5 11M4 18l.8.8L6.5 17"/></svg></span><span class="lb">Lista</span></button>
+        <button role="tab" id="t-hab" data-tab="hab" aria-controls="tab-hab" aria-selected="false" tabindex="-1"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M4 11V9.500a3.500 3.500 0 0 1 3.500-3.500H20M7 21l-3-3 3-3M20 13v1.500a3.500 3.500 0 0 1-3.500 3.500H4"/></svg><span class="badge" id="badge" hidden></span></span><span class="lb">Habituales</span></button>
+        <button role="tab" id="t-hist" data-tab="hist" aria-controls="tab-hist" aria-selected="false" tabindex="-1"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg></span><span class="lb">Histórico</span></button>
+      </nav>
+      <button id="fab" aria-label="Añadir producto"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
 </section>
 
 <div id="sheet-bg"></div>
@@ -330,7 +358,6 @@ details[open] > .week-head .chev{transform:rotate(90deg)}
   </div>
 </form>
 
-<div id="toast" hidden role="status"><span id="toast-msg"></span><button id="toast-undo">Deshacer</button></div>
 
 <script type="module">
 /* La configuración (Firebase y correos) está en config.js,
@@ -585,14 +612,13 @@ function renderList(){
   $("#tab-lista").innerHTML = html;
 }
 
-function habRow(i){
+function habRow(i, enSugerencias){
   const r = rhythm(i); const f = r ? r + ", " : "";
   return `<li data-id="${i.id}">
     <button class="body" data-act="edit"><span class="name">${esc(i.name)}</span>
-      <span class="meta">${esc(f + ago(i.lastBought))}</span></button>
-    ${isDue(i) && !i.onList ? `<span class="due">Toca reponer</span>` : ""}
-    ${i.onList ? `<span class="pill">En la lista</span>`
-      : `<button class="add" data-act="add" aria-label="Añadir ${esc(i.name)} a la lista"><i aria-hidden="true">+</i></button>`}
+      <span class="meta">${isDue(i) && !i.onList && enSugerencias !== true ? `<span class="due">Toca reponer</span>` : ""}${esc(f + ago(i.lastBought))}</span></button>
+    ${i.onList ? `<span class="pill">${CHECK.replace("<svg", '<svg width="14" height="14"')}En la lista</span>`
+      : `<button class="add" data-act="add" aria-label="Añadir ${esc(i.name)} a la lista"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></i></button>`}
   </li>`;
 }
 
@@ -606,13 +632,13 @@ function renderHab(){
     html = `<div class="empty"><b>Aún no tenéis habituales</b>Al añadir un producto, activa «Producto habitual» y aparecerá aquí para añadirlo con un toque cada semana.</div>`;
   } else {
     if (sug.length && !filtering()){
-      html += `<section class="sug"><div class="sug-head"><h2>Quizá os falte…</h2><button data-act="addall">Añadir todos</button></div><ul>${sug.map(habRow).join("")}</ul></section>`;
+      html += `<section class="sug"><div class="sug-head"><h2>Quizá os falte…</h2><button data-act="addall">Añadir todos</button></div><ul>${sug.map(i => habRow(i, true)).join("")}</ul></section>`;
     }
     for (const cat of CATS){
       const list = hab.filter(i => catOf(i.category).id === cat.id).sort(byName);
       if (!list.length) continue;
       const open = filtering() || !closed.has(cat.id);
-      html += `<details class="cat-block" data-cat="${cat.id}"${open ? " open" : ""}>${catTag(cat, list.length, true)}<ul>${list.map(habRow).join("")}</ul></details>`;
+      html += `<details class="cat-block" data-cat="${cat.id}"${open ? " open" : ""}>${catTag(cat, list.length, true)}<ul>${list.map(i => habRow(i)).join("")}</ul></details>`;
     }
     if (!hab.length) html += `<div class="empty"><b>Sin resultados</b>Ningún habitual coincide con la búsqueda.</div>`;
     html += hint(hab.length, all.length);
@@ -817,6 +843,15 @@ function weekLabel(start){
     : `Del ${f({day: "numeric", month: "long"}).format(a)} al ${f({day: "numeric", month: "long"}).format(b)}`;
 }
 
+function porDia(list, day){
+  const dias = new Map();
+  for (const h of list){
+    const d = day.format(new Date(ms(h.boughtAt) || Date.now()));
+    if (!dias.has(d)) dias.set(d, []);
+    dias.get(d).push(h);
+  }
+  return dias;
+}
 function renderHist(){
   const shown = hist.filter(h => {
     if (qCat && catOf(h.category).id !== qCat) return false;
@@ -840,18 +875,18 @@ function renderHist(){
   for (const [w, list] of weeks){
     const open = n++ < 2 || filtering();   /* resumen plegado a partir de la tercera semana */
     html += `<details class="week"${open ? " open" : ""}><summary class="week-head">${CHEV}${esc(weekLabel(w))}` +
-      `<span class="n">${list.length} ${list.length === 1 ? "producto" : "productos"}</span></summary><ul>` +
-      list.map(h => {
+      `<span class="n">${list.length} ${list.length === 1 ? "producto" : "productos"}</span></summary>` +
+      [...porDia(list, day)].map(([d, hs]) => `<h3 class="day">${esc(d)}</h3><ul>` + hs.map(h => {
         const cat = catOf(h.category);
         return `<li data-item="${esc(h.itemId || "")}" data-hid="${esc(h.id)}">
-          <span class="emo" aria-hidden="true">${cat.e}</span>
+          <span class="emo" style="--c:${cat.c}" aria-hidden="true">${cat.e}</span>
           <button class="body" data-act="hist">
             <span><span class="name">${esc(h.name)}</span>${h.qty ? `<span class="qty">${esc(h.qty)}</span>` : ""}</span>
-            <span class="meta">${esc(cat.n)} · ${esc(day.format(new Date(ms(h.boughtAt) || Date.now())))}</span></button>
+            <span class="meta">${esc(cat.n)}</span></button>
           ${h.boughtByName ? `<span class="who">${esc(h.boughtByName)}</span>` : ""}
-          <button class="del" data-act="hdel" aria-label="Borrar ${esc(h.name)} del histórico">×</button>
+          <button class="del" data-act="hdel" aria-label="Borrar ${esc(h.name)} del histórico"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
         </li>`;
-      }).join("") + `</ul></details>`;
+      }).join("") + `</ul>`).join("") + `</details>`;
   }
   html += hint(shown.length, hist.length);
   if (!histEnd) html += `<button class="more" data-act="more">Ver compras anteriores</button>`;
@@ -867,12 +902,11 @@ function setTab(t){
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.tabIndex = on ? 0 : -1;
   });
-  $("#fab").hidden = t === "hist";
-  if (t === "hist"){
+    if (t === "hist"){
     if (!listo) $("#tab-hist").innerHTML = `<div class="empty">Cargando…</div>`;
     cuandoListo(() => { if (tab === "hist") loadHistory(true); });
   } else paint();
-  window.scrollTo({top: 0});
+  $("main").scrollTop = 0;
 }
 
 function clearFilters(){
@@ -997,6 +1031,13 @@ function wire(){
     try { await api.signInWithEmailAndPassword(auth, $("#l-email").value.trim(), $("#l-pass").value); }
     catch { $("#login-err").textContent = "Correo o contraseña incorrectos."; }
   });
+  /* Al cerrar el teclado, el iPhone puede dejar la página desplazada: se devuelve a su sitio. */
+  const recolocar = () => setTimeout(() => {
+    if (!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName || "")) window.scrollTo(0, 0);
+  }, 80);
+  document.addEventListener("focusout", recolocar);
+  window.visualViewport?.addEventListener("resize", recolocar);
+
   const net = () => $("#offline").hidden = navigator.onLine;
   addEventListener("online", net); addEventListener("offline", net); net();
   document.addEventListener("visibilitychange", () => {
