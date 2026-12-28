@@ -3,57 +3,1061 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Casa</title>
-<meta name="theme-color" content="#F3F5F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12161A" media="(prefers-color-scheme: dark)">
+<title>La compra</title>
+<meta name="theme-color" content="#EEF3EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121A15" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="La compra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="modulepreload" href="config.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <style>
+/* ===========================================================
+   Criterios aplicados: medidas en rem (soporta zoom al 200 %),
+   áreas pulsables de 44x44 px mínimo, filas de 56 px,
+   espaciado en múltiplos de 8 px, interlineado 1,6 en texto
+   descriptivo, animaciones solo con transform y opacity.
+   =========================================================== */
 :root{
-  --bg:#F3F5F4; --surface:#FFFFFF; --ink:#1D252D; --muted:#66707A; --line:#DDE2DF;
-  --compra:#4F7D3B; --calendario:#C8322B; --recetas:#94770A;
-  --display:"Barlow Condensed","Arial Narrow",sans-serif;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --tap:2.75rem; --e2:1rem; --e3:1.5rem;
+  --bg:#EEF3EC; --surface:#FFFFFF; --ink:#18241D; --muted:#55655B; --line:#DCE5DD;
+  --green:#2F7D4F; --on-green:#FFFFFF; --lemon:#F2C230; --lemon-soft:#FFF4CC; --danger:#A5201A;
+  --font:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --s1:.5rem; --s2:1rem; --s3:1.5rem; --s4:2rem;   /* 8 / 16 / 24 / 32 px */
+  --tap:2.75rem;                                    /* 44 px: ley de Fitts */
+  --row:3.5rem;                                     /* 56 px de alto de fila */
+  --bar-h:4rem;
+  --r:.875rem;
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#12161A; --surface:#1B2127; --ink:#E6EAED; --muted:#98A2AC; --line:#2C343C;
-         --compra:#8DB86F; --calendario:#E5534B; --recetas:#D7B93E; }
+  :root{--bg:#121A15; --surface:#1B241E; --ink:#E6EEE8; --muted:#A3B3A9; --line:#2C3A31;
+    --green:#5CB47E; --on-green:#0E1511; --lemon-soft:#3A3217; --danger:#F2857D;}
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--body);-webkit-text-size-adjust:100%}
-:focus-visible{outline:3px solid var(--calendario);outline-offset:3px;border-radius:.5rem}
-main{max-width:34rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + var(--e3)) var(--e2) var(--e3)}
-h1{font:700 2.6rem/1 var(--display);margin:0 0 .25rem}
-.sub{color:var(--muted);margin:0 0 var(--e3)}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
-a.app{display:grid;grid-template-columns:3rem 1fr;gap:var(--e2);align-items:center;text-decoration:none;color:inherit;
-      background:var(--surface);border:1px solid var(--line);border-radius:.875rem;padding:var(--e2);min-height:var(--tap)}
-.ico{width:3rem;height:3rem;border-radius:.75rem;display:grid;place-items:center;background:var(--c);color:#fff}
-.ico svg{width:1.6rem;height:1.6rem}
-.nom{display:block;font:600 1.45rem/1.1 var(--display)}
-.des{display:block;color:var(--muted);font-size:.9rem}
-footer{color:var(--muted);font-size:.85rem;margin-top:var(--e3)}
+html{font-size:100%}
+/* La página no se desplaza: solo lo hace la zona central (main). La cabecera y la barra inferior
+   ocupan su sitio en la columna, así que no pueden quedarse flotando ni tapar productos. */
+html,body{height:100%;overflow:hidden}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent}
+body{line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+svg{display:block;flex:none}
+:focus-visible{outline:.1875rem solid var(--ink);outline-offset:.125rem}
+[hidden]{display:none!important}
+h1,h2{line-height:1.15}
+
+/* ---------- Pantallas de acceso y configuración ---------- */
+.screen{height:100%;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;
+  padding:calc(env(safe-area-inset-top) + var(--s4)) var(--s3) calc(env(safe-area-inset-bottom) + var(--s4));
+  max-width:30rem;margin:0 auto}
+.screen h1{font-size:2.5rem;letter-spacing:-.02em;font-weight:800;margin:0 0 var(--s1);color:var(--green)}
+.screen p{color:var(--muted);margin:0 0 var(--s3)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap);
+  border:0;border-radius:var(--r);padding:var(--s1) var(--s2);font-weight:650;font-size:1.0625rem}
+.btn.primary{background:var(--green);color:var(--on-green)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 .09375rem var(--line)}
+.screen details{margin-top:var(--s2)}
+.screen summary{color:var(--muted);min-height:var(--tap);display:flex;align-items:center}
+.screen form{display:grid;gap:var(--s1);margin-top:var(--s1)}
+.err{color:var(--danger);min-height:1.6em;margin-top:var(--s2)!important}
+
+/* ---------- Cabecera y filtros (zona superior fija) ---------- */
+#v-main{height:100%;display:flex;flex-direction:column}
+.top{flex:none;padding:calc(env(safe-area-inset-top) + var(--s1)) var(--s2) var(--s2);background:var(--bg)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);max-width:40rem;margin:0 auto}
+.top h1{margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
+.top p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.4}
+.acciones{display:flex;align-items:center;gap:var(--s1);flex:none}
+.avatar{width:var(--tap);height:var(--tap);border-radius:50%;border:0;background:var(--green);
+  color:var(--on-green);font-weight:750;font-size:1.0625rem;flex:none}
+.filters{display:flex;gap:var(--s1);max-width:40rem;margin:var(--s1) auto 0}
+.searchwrap{position:relative;flex:1 1 auto;min-width:0}
+.searchwrap input{width:100%;min-height:var(--tap);padding:0 var(--tap) 0 2.75rem;border-radius:var(--r);
+  border:0;box-shadow:inset 0 0 0 .09375rem var(--line);background:var(--surface);font-size:1rem;
+  -webkit-appearance:none;appearance:none}
+.searchwrap input::-webkit-search-cancel-button{display:none}
+#search-clear{position:absolute;right:0;top:0;width:var(--tap);height:var(--tap);border:0;background:none;padding:0;
+  display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.lupa{position:absolute;left:.875rem;top:.8125rem;color:var(--muted);pointer-events:none}
+#filter-cat{flex:0 1 auto;width:7.5rem;min-height:var(--tap);padding:0 2rem 0 var(--s2);
+  -webkit-appearance:none;appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--ink);
+  border:0;box-shadow:inset 0 0 0 .09375rem var(--line);border-radius:var(--r);font-size:1rem;background:var(--surface) no-repeat right .75rem center/.75rem
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%237C8C82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.offline{max-width:40rem;margin:var(--s1) auto 0;padding:var(--s1) var(--s2);border-radius:var(--r);
+  background:var(--lemon-soft);font-size:.875rem}
+
+main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 max(var(--s2),calc((100% - 38rem) / 2)) var(--s3)}
+main > div:focus-visible{outline-offset:-.1875rem}
+
+/* ---------- Bloques de categoría ---------- */
+.cat-block{padding:0 0 var(--s3);content-visibility:auto;contain-intrinsic-size:auto 12rem}
+.tag{display:flex;align-items:center;gap:var(--s1);min-height:var(--tap);padding:0 var(--s2) 0 var(--s1);
+  border-radius:.5rem 1.25rem 1.25rem .5rem;background:color-mix(in srgb,var(--c) 18%,var(--surface));
+  border-left:.3125rem solid var(--c);font-weight:700;font-size:.9375rem;margin:0 0 var(--s1);
+  width:fit-content;max-width:100%;line-height:1.3;list-style:none}
+summary.tag::-webkit-details-marker{display:none}
+.tag .n{font-weight:500;color:var(--muted);margin-left:auto;padding-left:var(--s1)}
+.tag .chev{flex:none;transition:transform .14s;color:var(--muted)}
+details[open] > .tag .chev{transform:rotate(90deg)}
+
+/* ---------- Filas ---------- */
+ul{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:var(--r);overflow:hidden}
+li{display:flex;align-items:center;gap:var(--s1);padding:0 var(--s1);min-height:var(--row);
+  transition:opacity .16s}
+.body{flex:1 1 auto;min-width:0;background:none;border:0;text-align:left;
+  padding:var(--s1);min-height:var(--row);display:flex;flex-direction:column;justify-content:center;border-radius:.5rem}
+.check + .body,.emo + .body{padding-left:0}
+.name{font-size:1.0625rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+li.done{opacity:.55}
+li.done .name{text-decoration:line-through;text-decoration-thickness:.125rem}
+.qty{margin-left:.5rem;font-weight:700;color:var(--green)}
+.meta{display:block;font-size:.875rem;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.who{font-size:.875rem;color:var(--muted);flex:none;max-width:5.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:var(--s1)}
+.emo{flex:none;width:2.25rem;height:2.25rem;border-radius:.75rem;display:grid;place-items:center;font-size:1.125rem;line-height:1;
+  background:color-mix(in srgb,var(--c) 18%,var(--surface))}
+
+.check{width:var(--tap);height:var(--tap);border:0;background:none;flex:none;
+  display:grid;place-items:center;padding:0;position:relative;border-radius:50%}
+.check i{width:1.75rem;height:1.75rem;border-radius:50%;box-shadow:inset 0 0 0 .125rem var(--green);grid-area:1/1}
+.check i::after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--green);
+  transform:scale(0);transition:transform .14s}
+li.done .check i::after{transform:scale(1)}
+.check svg{grid-area:1/1;place-self:center;width:1rem;height:1rem;opacity:0;transition:opacity .14s;
+  color:var(--on-green);z-index:1}
+li.done .check svg{opacity:1}
+
+.add{width:var(--tap);height:var(--tap);border:0;background:none;flex:none;
+  display:grid;place-items:center;padding:0;border-radius:50%;color:var(--green)}
+.add i{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--green);color:var(--on-green);
+  display:grid;place-items:center}
+.del{width:var(--tap);height:var(--tap);border:0;background:none;color:var(--muted);
+  display:grid;place-items:center;flex:none;padding:0;border-radius:50%}
+.pill{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;color:var(--green);flex:none;padding-right:var(--s1)}
+.due{display:inline-block;font-size:.8125rem;font-weight:700;line-height:1.5;color:#18241D;background:var(--lemon);border-radius:99px;
+  padding:0 .5rem;margin-right:.375rem}
+
+/* ---------- Avisos y bloques informativos ---------- */
+.banner{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s1) var(--s2);
+  min-height:var(--tap);border-radius:var(--r);background:var(--lemon-soft);border:0;width:100%;text-align:left}
+.banner b{display:block;color:var(--ink)}
+.banner span{font-size:.875rem;color:var(--muted)}
+.banner .go{margin-left:auto;font-weight:700;color:var(--green);flex:none}
+.sug{margin-bottom:var(--s3)}
+.sug-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s1);margin:0 0 var(--s1)}
+.sug-head h2{margin:0;font-size:1.375rem;font-weight:800;letter-spacing:-.01em}
+.sug-head button{border:0;background:none;color:var(--green);font-weight:700;min-height:var(--tap);
+  padding:0 var(--s1);border-radius:.5rem}
+.sug ul{box-shadow:inset 0 0 0 .125rem var(--lemon)}
+.hint{margin:0 0 var(--s2);font-size:.875rem;color:var(--muted)}
+.hint button{border:0;background:none;color:var(--green);font-weight:700;min-height:var(--tap);padding:0 var(--s1)}
+.empty{text-align:center;color:var(--muted);padding:var(--s4) var(--s3)}
+.empty b{display:block;color:var(--ink);font-size:1.25rem;margin-bottom:var(--s1)}
+
+/* ---------- Botón añadir y pestañas ---------- */
+.dock{position:relative;flex:none;background:var(--surface);box-shadow:0 -.0625rem 0 var(--line);
+  padding:0 var(--s1) env(safe-area-inset-bottom)}
+.dock-in{display:flex;align-items:center;gap:var(--s1);max-width:40rem;margin:0 auto;min-height:var(--bar-h)}
+.tabs{flex:1 1 auto;min-width:0;display:flex}
+.tabs button{flex:1 1 0;min-width:0;min-height:var(--bar-h);border:0;background:none;padding:0 .125rem;border-radius:.75rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;
+  font-weight:600;font-size:clamp(.75rem,3.4vw,.875rem);line-height:1.3;color:var(--muted)}
+.tabs .ic{position:relative;display:grid;place-items:center;width:3.5rem;height:1.75rem;border-radius:99px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:750}
+.tabs button[aria-selected="true"] .ic{background:color-mix(in srgb,var(--green) 20%,var(--surface));color:var(--green)}
+.badge{position:absolute;top:-.25rem;left:2.125rem;min-width:1.25rem;background:var(--lemon);color:#18241D;border-radius:99px;
+  font-size:.75rem;font-weight:800;line-height:1.25rem;padding:0 .3125rem;text-align:center}
+#fab{flex:none;width:3.25rem;height:3.25rem;border-radius:1rem;border:0;padding:0;display:grid;place-items:center;
+  background:var(--green);color:var(--on-green)}
+@media (max-height:30rem){ /* zoom alto o móvil en horizontal: más sitio para la lista */
+  .top p{display:none} .top h1{font-size:1.25rem} .top{padding-bottom:var(--s1)}
+  .tabs .ic{display:none} :root{--bar-h:3.25rem} #fab{height:2.75rem}
+}
+@media (max-width:18rem){ /* zoom del 200 % en el móvil: se reparte en más líneas para que nada se pise */
+  .filters{flex-wrap:wrap} .searchwrap,#filter-cat{flex:1 1 100%;width:100%}
+  .dock{padding-left:0;padding-right:0} .dock-in{gap:0} .tabs button{padding:0}
+  .tabs .ic{display:grid;width:2.75rem} .badge{left:1.5rem}
+  .tabs .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .week-head,.sug-head{flex-wrap:wrap} .week-head .n{margin-left:1.25rem}
+  .emo{display:none} .emo + .body{padding-left:var(--s1)}
+  li{flex-wrap:wrap} .body{flex-basis:55%} .who,.pill{flex:1 1 100%;max-width:none;padding:0 var(--s1) var(--s1)}
+  li .del,li .add{order:1} li .who{order:2} .pill{order:2}
+}
+
+/* ---------- Hoja inferior ---------- */
+/* Cerrado no lleva color: el iPhone lo usaría para teñir la barra de estado. */
+#sheet-bg{position:fixed;inset:0;z-index:20;visibility:hidden;opacity:0}
+#sheet-bg.open{visibility:visible;opacity:1;background:rgba(10,20,14,.45);transition:opacity .16s}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:40rem;margin:0 auto;max-height:92dvh;
+  overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:1.25rem 1.25rem 0 0;
+  padding:var(--s1) var(--s2) calc(env(safe-area-inset-bottom) + var(--s2));
+  transform:translateY(105%);transition:transform .18s ease-out;visibility:hidden}
+#sheet.open{transform:none;visibility:visible}
+.grip{width:2.5rem;height:.25rem;border-radius:.1875rem;background:var(--line);margin:0 auto var(--s1)}
+#sheet h2{margin:0 0 var(--s2);font-size:1.5rem;font-weight:800}
+.f{display:block;margin-bottom:var(--s2);font-size:.875rem;color:var(--muted);font-weight:600}
+.f input,.f select{display:block;width:100%;margin-top:var(--s1);min-height:var(--tap);padding:0 var(--s2);
+  border-radius:.75rem;border:0;box-shadow:inset 0 0 0 .09375rem var(--line);background:var(--bg);
+  font-size:1.0625rem;color:var(--ink);font-weight:450}
+.row2{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s1)}
+.matches{display:flex;flex-wrap:wrap;gap:var(--s1);margin:0 0 var(--s2)}
+.matches button{box-shadow:inset 0 0 0 .09375rem var(--green);border:0;background:none;color:var(--green);
+  border-radius:99px;min-height:var(--tap);padding:0 var(--s2);font-size:.875rem;font-weight:600}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  min-height:var(--tap);padding:var(--s1) 0;font-weight:600}
+.switch input{appearance:none;width:3.25rem;height:var(--tap);background:none;
+  position:relative;margin:0;flex:none;border-radius:99px}
+.switch input::before{content:"";position:absolute;left:0;right:0;top:.375rem;bottom:.375rem;
+  border-radius:99px;background:var(--line)}
+.switch input::after{content:"";position:absolute;top:.5625rem;left:.1875rem;width:1.625rem;height:1.625rem;
+  border-radius:50%;background:#fff;transition:transform .14s;box-shadow:0 .0625rem .1875rem rgba(0,0,0,.25)}
+.switch input:checked::before{background:var(--green)}
+.switch input:checked::after{transform:translateX(1.25rem)}
+fieldset{border:0;padding:0;margin:0 0 var(--s2);min-width:0}
+legend{font-size:.875rem;color:var(--muted);font-weight:600;margin-bottom:var(--s1);line-height:1.6}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:var(--tap);
+  padding:0 .25rem;border-radius:.625rem;box-shadow:inset 0 0 0 .09375rem var(--line);font-size:.875rem;font-weight:600}
+.seg input:checked + span{background:var(--green);color:var(--on-green);box-shadow:none}
+.seg input:focus-visible + span{outline:.1875rem solid var(--ink);outline-offset:.125rem}
+.actions{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s1);margin-top:var(--s1)}
+.danger{display:flex;gap:var(--s1);margin-top:var(--s2)}
+.danger button{flex:1;border:0;background:none;color:var(--danger);font-weight:600;
+  min-height:var(--tap);border-radius:.5rem}
+.hist-note{margin:0 0 var(--s2);padding:var(--s1) var(--s2);border-radius:.75rem;background:var(--bg);
+  font-size:.875rem;line-height:1.6;color:var(--muted)}
+.hist-note b{color:var(--ink);font-weight:650}
+
+#toast{position:absolute;left:var(--s2);right:var(--s2);bottom:calc(100% + var(--s1));
+  z-index:6;max-width:32rem;margin:0 auto;overflow-wrap:anywhere;display:flex;align-items:center;gap:var(--s2);
+  padding:var(--s1) var(--s2);border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:.9375rem}
+#toast button{margin-left:auto;flex:none;border:0;background:none;color:var(--lemon);font-weight:750;
+  min-height:var(--tap);padding:0 var(--s1);border-radius:.5rem}
+#toast button:focus-visible{outline-color:var(--lemon)}
+
+/* ---------- Histórico ---------- */
+.week{padding:0 0 var(--s2);content-visibility:auto;contain-intrinsic-size:auto 12rem}
+.week-head{display:flex;align-items:center;gap:var(--s1);min-height:var(--tap);margin-bottom:var(--s1);
+  list-style:none;font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
+.week-head::-webkit-details-marker{display:none}
+.week-head .n{font-size:.875rem;font-weight:500;color:var(--muted);margin-left:auto;white-space:nowrap}
+.week-head .chev{color:var(--muted);transition:transform .14s;flex:none}
+details[open] > .week-head .chev{transform:rotate(90deg)}
+.day{margin:0 0 var(--s1);padding-left:var(--s1);font-size:.9375rem;font-weight:650;line-height:1.6;color:var(--muted)}
+.day::first-letter{text-transform:uppercase}
+.day + ul{margin-bottom:var(--s2)}
+.more{display:flex;align-items:center;justify-content:center;margin:var(--s1) auto var(--s2);border:0;
+  box-shadow:inset 0 0 0 .09375rem var(--line);background:var(--surface);border-radius:.75rem;
+  min-height:var(--tap);padding:0 var(--s3);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Casa</h1>
-  <p class="sub">Las tres aplicaciones, en el mismo sitio.</p>
-  <ul>
-    <li><a class="app" href="compra/">
-      <span class="ico" style="--c:var(--compra)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.4-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span>
-      <span><span class="nom">La compra</span><span class="des">Lista semanal y productos habituales</span></span></a></li>
-    <li><a class="app" href="calendario/">
-      <span class="ico" style="--c:var(--calendario)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-      <span><span class="nom">Calendario</span><span class="des">Citas, fechas señaladas y menú de la semana</span></span></a></li>
-    <li><a class="app" href="recetas/">
-      <span class="ico" style="--c:var(--recetas)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a2.5 2.5 0 0 0 5 0V3M8.5 10v11M17.5 3c-1.4 1.6-2 3.4-2 5.5 0 1.6.7 2.6 2 3V21"/></svg></span>
-      <span><span class="nom">Recetas</span><span class="des">El recetario y el modo paso a paso</span></span></a></li>
-  </ul>
-  <footer>Para usarlas a diario, añade cada una a la pantalla de inicio desde su propia página.</footer>
-</main>
+
+<section id="v-config" class="screen" hidden>
+  <h1>Falta un paso</h1>
+  <p>No se encuentra el archivo <strong>config.js</strong> o le faltan datos. Súbelo al repositorio junto a index.html con la configuración de Firebase y los dos correos.</p>
+</section>
+
+<section id="v-login" class="screen" hidden>
+  <h1>La compra</h1>
+  <p>Entrad con vuestra cuenta para ver y editar la lista compartida.</p>
+  <button class="btn primary" id="btn-google">Entrar con Google</button>
+  <details>
+    <summary>Entrar con correo y contraseña</summary>
+    <form id="f-login">
+      <label class="f">Correo<input type="email" id="l-email" autocomplete="username" required></label>
+      <label class="f">Contraseña<input type="password" id="l-pass" autocomplete="current-password" required></label>
+      <button class="btn ghost" type="submit">Entrar</button>
+    </form>
+  </details>
+  <p class="err" id="login-err" role="alert"></p>
+</section>
+
+<section id="v-main" hidden>
+  <header class="top">
+    <div class="top-row">
+      <div><h1>La compra</h1><p id="subtitle"></p></div>
+      <div class="acciones">
+        <button class="avatar" id="btn-user" aria-label="Cuenta"></button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="searchwrap">
+        <svg class="lupa" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input id="search" type="search" placeholder="Buscar" aria-label="Buscar producto" autocomplete="off" enterkeyhint="search">
+        <button id="search-clear" aria-label="Borrar la búsqueda" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+      </div>
+      <select id="filter-cat" aria-label="Filtrar por categoría"></select>
+    </div>
+    <div class="offline" id="offline" hidden>Sin conexión. Los cambios se guardan en el móvil y se sincronizan al volver.</div>
+  </header>
+
+  <main>
+    <div id="tab-lista" role="tabpanel" aria-labelledby="t-lista" tabindex="0"></div>
+    <div id="tab-hab" role="tabpanel" aria-labelledby="t-hab" tabindex="0" hidden></div>
+    <div id="tab-hist" role="tabpanel" aria-labelledby="t-hist" tabindex="0" hidden></div>
+  </main>
+
+  <div class="dock">
+    <div id="toast" hidden role="status"><span id="toast-msg"></span><button id="toast-undo">Deshacer</button></div>
+    <div class="dock-in">
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button role="tab" id="t-lista" data-tab="lista" aria-controls="tab-lista" aria-selected="true"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6H20M9.5 12H20M9.5 18H20M4 6l.8.8L6.5 5M4 12l.8.8L6.5 11M4 18l.8.8L6.5 17"/></svg></span><span class="lb">Lista</span></button>
+        <button role="tab" id="t-hab" data-tab="hab" aria-controls="tab-hab" aria-selected="false" tabindex="-1"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M4 11V9.500a3.500 3.500 0 0 1 3.500-3.500H20M7 21l-3-3 3-3M20 13v1.500a3.500 3.500 0 0 1-3.500 3.500H4"/></svg><span class="badge" id="badge" hidden></span></span><span class="lb">Habituales</span></button>
+        <button role="tab" id="t-hist" data-tab="hist" aria-controls="tab-hist" aria-selected="false" tabindex="-1"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg></span><span class="lb">Histórico</span></button>
+      </nav>
+      <button id="fab" aria-label="Añadir producto"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<div id="sheet-bg"></div>
+<form id="sheet" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="grip"></div>
+  <h2 id="sh-title">Añadir producto</h2>
+  <label class="f">Producto<input id="f-name" required maxlength="60" enterkeyhint="done"></label>
+  <div class="matches" id="f-matches"></div>
+  <label class="f">Categoría<select id="f-cat"></select></label>
+  <div class="row2">
+    <label class="f">Cantidad<input id="f-qty" maxlength="20" placeholder="2, 1 kg"></label>
+    <label class="f">Nota<input id="f-note" maxlength="80" placeholder="Marca, tamaño"></label>
+  </div>
+  <p class="hist-note" id="f-hist" hidden></p>
+  <label class="switch"><span>Producto habitual</span><input type="checkbox" id="f-rec"></label>
+  <fieldset id="f-freq">
+    <legend>¿Cada cuánto suele hacer falta? A partir de la tercera compra, la app usa vuestro ritmo real.</legend>
+    <div class="seg">
+      <label><input type="radio" name="freq" value="semanal"><span>Semanal</span></label>
+      <label><input type="radio" name="freq" value="quincenal"><span>Quincenal</span></label>
+      <label><input type="radio" name="freq" value="mensual"><span>Mensual</span></label>
+      <label><input type="radio" name="freq" value="" checked><span>No sé</span></label>
+    </div>
+  </fieldset>
+  <div class="actions">
+    <button type="button" class="btn ghost" id="sh-cancel">Cancelar</button>
+    <button type="submit" class="btn primary" id="sh-save">Añadir a la lista</button>
+  </div>
+  <div class="danger" id="sh-danger">
+    <button type="button" id="sh-remove">Quitar de la lista</button>
+    <button type="button" id="sh-delete">Borrar producto</button>
+  </div>
+</form>
+
+
+<script type="module">
+/* La configuración (Firebase y correos) está en config.js,
+   así las actualizaciones de index.html no la pisan. */
+let firebaseConfig = null, USUARIOS = {};
+
+const FB = "https://www.gstatic.com/firebasejs/11.0.2/";
+const $ = s => document.querySelector(s);
+
+/* El orden de esta lista es el orden en que se muestran las categorías
+   en toda la app: lista, habituales, histórico y menús desplegables. */
+const CATS = [
+  {id:"cuidado",    n:"Cuidado personal y salud", e:"🧴", c:"#9A6FB0"},
+  {id:"lacteos",    n:"Lácteos y huevos", e:"🥚", c:"#8FA6B8"},
+  {id:"fruta",      n:"Frutas y verduras", e:"🥬", c:"#4E9A45"},
+  {id:"panaderia",  n:"Panadería, repostería y cereales", e:"🥖", c:"#C08A3E"},
+  {id:"pescaderia", n:"Pescadería", e:"🐟", c:"#3C7FB0"},
+  {id:"carniceria", n:"Carnicería", e:"🥩", c:"#C2474A"},
+  {id:"pasta",      n:"Pasta, arroz y legumbres", e:"🍝", c:"#D0A020"},
+  {id:"conservas",  n:"Conservas y latas", e:"🥫", c:"#B5562F"},
+  {id:"aceites",    n:"Aceites, salsas y condimentos", e:"🫒", c:"#7D8B2E"},
+  {id:"hogar",      n:"Artículos para el hogar", e:"🧽", c:"#3E9A93"},
+  {id:"bebidas",    n:"Vino, cerveza y licores", e:"🍷", c:"#8E3553"},
+];
+const FREQ = {semanal:{d:7,n:"Semanal"}, quincenal:{d:14,n:"Quincenal"}, mensual:{d:30,n:"Mensual"}};
+const DAY = 864e5;
+
+let auth, db, api = {}, me = null, items = [], tab = "lista", editId = null, unsub = null;
+let qText = "", qCat = "", lastFocus = null;
+const dirty = {lista:true, hab:true};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const ms = t => t ? (t.toMillis ? t.toMillis() : +t) : null;
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
+const byName = (a, b) => a.name.localeCompare(b.name, "es", {sensitivity:"base"});
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+
+/* ---------- Copia rápida ----------
+   La última lista vista se guarda en el móvil y se enseña nada más abrir, sin esperar
+   a internet. En cuanto Firebase está listo, sus datos sustituyen a los de la copia.
+   Lo que se pulse antes de ese momento se apunta y se hace en cuanto está listo. */
+const COPIA = "copia-lista";
+let listo = false, enEspera = [], huella = "", conCopia = false;
+const cuandoListo = fn => { if (listo) fn(); else enEspera.push(fn); };
+const porId = id => items.find(i => i.id === id);
+
+/* Las fechas de Firebase se guardan como milisegundos; ms() entiende las dos formas. */
+const plano = lista => JSON.stringify(lista.map(i =>
+  Object.fromEntries(Object.entries(i).map(([k, v]) => [k, v?.toMillis ? v.toMillis() : v]))));
+
+function abrirCopia(){
+  try {
+    const c = JSON.parse(store.get(COPIA, "null"));
+    if (!c?.me?.uid || !Array.isArray(c.items)) return;
+    me = c.me; items = c.items; huella = plano(items); conCopia = true;
+    entrar();
+  } catch { store.del(COPIA); }
+}
+function entrar(){
+  $("#btn-user").textContent = me.name.charAt(0).toUpperCase();
+  show("#v-main");
+  if (conCopia) render();
+}
+
+/* iPhone, iPad y Safari: entre iOS 26.4 y 27.2 retienen los avisos de cambios hasta 30 s
+   (firebase-js-sdk, incidencia 9789). Con este tipo de conexión no ocurre. */
+const esApple = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent));
+
+/* Al volver a la app tras un rato, la conexión puede haberse quedado muerta: se abre otra. */
+let ocultaDesde = 0, reconectando = false;
+async function reconectar(){
+  if (!listo || reconectando || histLoading || !navigator.onLine) return;
+  reconectando = true;
+  try { await api.disableNetwork(db); } catch {}
+  try { await api.enableNetwork(db); } catch {}
+  reconectando = false;
+}
+
+function show(id){ for (const v of ["#v-config","#v-login","#v-main"]) $(v).hidden = v !== id; }
+
+function ago(t){
+  const m = ms(t); if (!m) return "sin comprar aún";
+  const d = Math.floor((Date.now() - m) / DAY);
+  return d <= 0 ? "comprado hoy" : d === 1 ? "comprado ayer" : `comprado hace ${d} días`;
+}
+/* Frecuencia aprendida: mediana de los intervalos entre las últimas compras.
+   Hacen falta 3 compras (2 intervalos). Se ignoran compras repetidas el mismo día. */
+function buysOf(i){
+  const b = (i.buys || []).map(ms).filter(Boolean);
+  if (!b.length && ms(i.lastBought)) b.push(ms(i.lastBought));
+  return b.sort((x, y) => x - y);
+}
+function learned(i){
+  const b = buysOf(i), gaps = [];
+  for (let k = 1; k < b.length; k++){ const g = (b[k] - b[k - 1]) / DAY; if (g >= 1) gaps.push(g); }
+  if (gaps.length < 2) return null;
+  gaps.sort((x, y) => x - y);
+  const m = gaps.length >> 1;
+  return Math.max(2, Math.round(gaps.length % 2 ? gaps[m] : (gaps[m - 1] + gaps[m]) / 2));
+}
+const intervalOf = i => learned(i) ?? FREQ[i.freq]?.d ?? null;
+const isDue = i => {
+  if (!i.recurring || i.onList || !ms(i.lastBought)) return false;
+  const iv = intervalOf(i); if (!iv) return false;
+  return (Date.now() - ms(i.lastBought)) / DAY >= iv - 1;
+};
+const suggestions = () => items.filter(isDue).sort(byName);
+function rhythm(i){
+  const l = learned(i);
+  if (l) return l === 7 ? "Cada semana" : l === 14 ? "Cada 2 semanas" : `Cada ${l} días`;
+  return FREQ[i.freq]?.n || "";
+}
+
+/* ---------- Arranque ---------- */
+async function boot(){
+  abrirCopia();
+  try {
+    const cfg = await import("./config.js");
+    firebaseConfig = cfg.firebaseConfig;
+    USUARIOS = Object.fromEntries(Object.entries(cfg.USUARIOS || {}).map(([k, v]) => [k.toLowerCase(), v]));
+  } catch { return show("#v-config"); }
+  if (!firebaseConfig?.apiKey || firebaseConfig.apiKey.startsWith("PEGA")) return show("#v-config");
+  const [{initializeApp}, A, F] = await Promise.all([
+    import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")
+  ]);
+  api = {...A, ...F};
+  const app = initializeApp(firebaseConfig);
+  /* Con la sesión ya iniciada no hace falta preparar la ventana de Google, que retrasa la apertura.
+     Si hay que entrar, se prepara todo como siempre. */
+  auth = conCopia
+    ? A.initializeAuth(app, {persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.browserSessionPersistence]})
+    : A.getAuth(app);
+  try {
+    db = F.initializeFirestore(app, {
+      localCache: F.persistentLocalCache({tabManager: F.persistentSingleTabManager()}),
+      ...(esApple ? {experimentalForceLongPolling: true, useFetchStreams: false} : {})
+    });
+  } catch { db = F.getFirestore(app); }
+
+  A.onAuthStateChanged(auth, user => {
+    if (unsub) { unsub(); unsub = null; }
+    if (!user) {
+      me = null; items = []; huella = ""; listo = false; enEspera = [];
+      store.del(COPIA);
+      if (conCopia) return location.reload(); // recarga una vez para preparar la entrada con Google
+      return show("#v-login");
+    }
+    const email = (user.email || "").toLowerCase();
+    if (!USUARIOS[email]) {
+      $("#login-err").textContent = `La cuenta ${email} no tiene acceso a esta lista.`;
+      store.del(COPIA); show("#v-login");
+      A.signOut(auth); return;
+    }
+    me = {uid: user.uid, email, name: USUARIOS[email]};
+    if (!conCopia) entrar();
+    listen();
+  });
+}
+
+function listen(){
+  const {collection, onSnapshot} = api;
+  unsub = onSnapshot(collection(db, "items"), snap => {
+    // Una respuesta vacía sin conexión no es una lista vacía: se conserva la copia.
+    if (snap.empty && snap.metadata.fromCache && items.length && !listo) return;
+    items = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    const nueva = plano(items);
+    const cambia = nueva !== huella || !listo && !conCopia;
+    huella = nueva;
+    if (cambia) render(); // si nada ha cambiado, no se repinta
+    if (!snap.metadata.fromCache || items.length) store.set(COPIA, `{"me":${JSON.stringify(me)},"items":${nueva}}`);
+    if (!listo){ listo = true; const cola = enEspera; enEspera = []; cola.forEach(fn => fn()); }
+  }, err => {
+    enEspera = [];
+    $("#tab-lista").innerHTML = `<div class="empty"><b>No se puede leer la lista</b>${esc(err.code === "permission-denied"
+      ? "Revisa que los dos correos estén bien escritos en las reglas de Firestore." : err.message)}</div>`;
+  });
+}
+
+/* ---------- Filtros ---------- */
+function matches(i){
+  if (qCat && catOf(i.category).id !== qCat) return false;
+  if (qText && !norm(i.name).includes(qText) && !norm(i.note).includes(qText)) return false;
+  return true;
+}
+const filtering = () => !!(qText || qCat);
+function hint(shown, total){
+  if (!filtering() || shown === total) return "";
+  return `<p class="hint">Mostrando ${shown} de ${total}. <button data-act="clearf">Quitar filtros</button></p>`;
+}
+
+/* ---------- Pintado ---------- */
+/* Solo se repinta la pestaña visible; las demás quedan marcadas como pendientes. */
+function render(){
+  const pending = items.filter(i => i.onList).length;
+  const sug = suggestions().length;
+  $("#subtitle").textContent = pending ? `${pending} ${pending === 1 ? "producto pendiente" : "productos pendientes"}` : "Lista vacía";
+  $("#badge").hidden = !sug; $("#badge").textContent = sug;
+  dirty.lista = dirty.hab = true;
+  paint();
+}
+function paint(){
+  if (tab === "lista" && dirty.lista){ renderList(); dirty.lista = false; }
+  else if (tab === "hab" && dirty.hab){ renderHab(); dirty.hab = false; }
+  else if (tab === "hist") renderHist();
+}
+
+const CHEV = `<svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHECK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function catTag(cat, count, collapsible){
+  const inner = `<span aria-hidden="true">${cat.e}</span>${esc(cat.n)}<span class="n">${count}</span>${collapsible ? CHEV : ""}`;
+  return collapsible
+    ? `<summary class="tag" style="--c:${cat.c}">${inner}</summary>`
+    : `<h2 class="tag" style="--c:${cat.c}">${inner}</h2>`;
+}
+
+function renderList(){
+  const all = items.filter(i => i.onList);
+  const pending = all.filter(matches);
+  const sug = suggestions();
+  let html = "";
+  if (sug.length && !filtering()){
+    const names = sug.slice(0, 2).map(i => i.name).join(", ") + (sug.length > 2 ? ` y ${sug.length - 2} más` : "");
+    html += `<button class="banner" data-go="hab"><span><b>Quizá os falte</b><span>${esc(names)}</span></span><span class="go">Ver</span></button>`;
+  }
+  if (!pending.length){
+    html += all.length
+      ? `<div class="empty"><b>Sin resultados</b>Ningún producto pendiente coincide con la búsqueda.</div>${hint(0, all.length)}`
+      : `<div class="empty"><b>No hay nada pendiente</b>Pulsa + para añadir un producto o repasa vuestros habituales.</div>`;
+  } else {
+    for (const cat of CATS){
+      const list = pending.filter(i => catOf(i.category).id === cat.id).sort(byName);
+      if (!list.length) continue;
+      html += `<section class="cat-block">${catTag(cat, list.length, false)}<ul>` + list.map(i => `
+        <li data-id="${i.id}">
+          <button class="check" data-act="buy" aria-label="Marcar ${esc(i.name)} como comprado"><i></i>${CHECK}</button>
+          <button class="body" data-act="edit">
+            <span><span class="name">${esc(i.name)}</span>${i.qty ? `<span class="qty">${esc(i.qty)}</span>` : ""}</span>
+            ${i.note ? `<span class="meta">${esc(i.note)}</span>` : ""}
+          </button>
+          ${i.addedByName ? `<span class="who">${esc(i.addedByName)}</span>` : ""}
+        </li>`).join("") + `</ul></section>`;
+    }
+    html += hint(pending.length, all.length);
+  }
+  $("#tab-lista").innerHTML = html;
+}
+
+function habRow(i, enSugerencias){
+  const r = rhythm(i); const f = r ? r + ", " : "";
+  return `<li data-id="${i.id}">
+    <button class="body" data-act="edit"><span class="name">${esc(i.name)}</span>
+      <span class="meta">${isDue(i) && !i.onList && enSugerencias !== true ? `<span class="due">Toca reponer</span>` : ""}${esc(f + ago(i.lastBought))}</span></button>
+    ${i.onList ? `<span class="pill">${CHECK.replace("<svg", '<svg width="14" height="14"')}En la lista</span>`
+      : `<button class="add" data-act="add" aria-label="Añadir ${esc(i.name)} a la lista"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></i></button>`}
+  </li>`;
+}
+
+function renderHab(){
+  const all = items.filter(i => i.recurring);
+  const hab = all.filter(matches);
+  const sug = suggestions();
+  const closed = new Set(store.get("cerradas", "").split(",").filter(Boolean));
+  let html = "";
+  if (!all.length){
+    html = `<div class="empty"><b>Aún no tenéis habituales</b>Al añadir un producto, activa «Producto habitual» y aparecerá aquí para añadirlo con un toque cada semana.</div>`;
+  } else {
+    if (sug.length && !filtering()){
+      html += `<section class="sug"><div class="sug-head"><h2>Quizá os falte…</h2><button data-act="addall">Añadir todos</button></div><ul>${sug.map(i => habRow(i, true)).join("")}</ul></section>`;
+    }
+    for (const cat of CATS){
+      const list = hab.filter(i => catOf(i.category).id === cat.id).sort(byName);
+      if (!list.length) continue;
+      const open = filtering() || !closed.has(cat.id);
+      html += `<details class="cat-block" data-cat="${cat.id}"${open ? " open" : ""}>${catTag(cat, list.length, true)}<ul>${list.map(i => habRow(i)).join("")}</ul></details>`;
+    }
+    if (!hab.length) html += `<div class="empty"><b>Sin resultados</b>Ningún habitual coincide con la búsqueda.</div>`;
+    html += hint(hab.length, all.length);
+  }
+  $("#tab-hab").innerHTML = html;
+}
+
+/* ---------- Acciones sobre los datos ---------- */
+const col = () => api.collection(db, "items");
+const ref = id => api.doc(db, "items", id);
+const stamp = () => ({addedBy: me.uid, addedByName: me.name, addedAt: api.serverTimestamp()});
+
+const fail = err => { console.error(err); toast("No se pudo guardar el cambio. Revisa la conexión."); };
+const run = p => p.catch(fail);
+
+function buy(item, li){
+  li.classList.add("done");
+  setTimeout(() => {
+    const {id, ...data} = item;
+    const now = Date.now();
+    const logRef = api.doc(api.collection(db, "compras"));
+    const b = api.writeBatch(db);
+    b.set(logRef, {itemId: id, name: item.name, category: item.category || "", qty: item.qty || "",
+      recurring: !!item.recurring, boughtAt: api.Timestamp.fromMillis(now), boughtBy: me.uid, boughtByName: me.name});
+    if (item.recurring){
+      b.update(ref(id), {onList: false, lastBought: api.Timestamp.fromMillis(now), buys: [...buysOf(item), now].slice(-8)});
+    } else b.delete(ref(id));
+    run(b.commit());
+    toast(`${item.name} comprado`, () => {
+      const u = api.writeBatch(db);
+      u.delete(logRef);
+      if (item.recurring) u.update(ref(id), {onList: true, lastBought: item.lastBought ?? null, buys: item.buys ?? null});
+      else u.set(ref(id), data);
+      run(u.commit());
+      if (tab === "hist") loadHistory(true);
+    });
+  }, 300);
+}
+function addToList(item){
+  run(api.updateDoc(ref(item.id), {onList: true, ...stamp()}));
+  toast(`${item.name} añadido a la lista`);
+}
+
+/* ---------- Hoja de añadir / editar ---------- */
+function freqValue(){ return document.querySelector('input[name="freq"]:checked')?.value || ""; }
+function syncFreq(){ $("#f-freq").hidden = !$("#f-rec").checked; }
+
+function openSheet(item){
+  editId = item?.id || null;
+  lastFocus = document.activeElement;
+  const catalogo = !item && tab === "hab";
+  $("#sheet").dataset.mode = item ? "edit" : (catalogo ? "catalogo" : "add");
+  $("#sh-title").textContent = item ? "Editar producto" : (catalogo ? "Nuevo habitual" : "Añadir producto");
+  $("#sh-save").textContent = item ? "Guardar cambios" : (catalogo ? "Guardar habitual" : "Añadir a la lista");
+  $("#f-name").value = item?.name || "";
+  $("#f-cat").value = item ? catOf(item.category).id : ($("#f-cat").dataset.last || CATS[0].id);
+  $("#f-qty").value = item?.qty || "";
+  $("#f-note").value = item?.note || "";
+  $("#f-rec").checked = item ? !!item.recurring : catalogo;
+  document.querySelector(`input[name="freq"][value="${item?.freq || ""}"]`).checked = true;
+  syncFreq();
+  $("#f-matches").innerHTML = "";
+  const note = item?.recurring ? histNote(item) : "";
+  $("#f-hist").hidden = !note; $("#f-hist").innerHTML = note;
+  $("#sh-danger").hidden = !item;
+  $("#sh-remove").hidden = !item?.onList;
+  $("#v-main").inert = true;
+  $("#sheet-bg").classList.add("open"); $("#sheet").classList.add("open");
+  setTimeout(() => (item ? $("#sh-save") : $("#f-name")).focus(), 180);
+}
+function histNote(i){
+  const b = buysOf(i).slice(-4).reverse();
+  if (!b.length) return "Aún no se ha comprado. Con tres compras, la app calculará cada cuánto os hace falta.";
+  const fechas = b.map(t => new Date(t).toLocaleDateString("es-ES", {day: "numeric", month: "short"})).join(", ");
+  const l = learned(i);
+  return `<b>Últimas compras:</b> ${esc(fechas)}.<br>` + (l
+    ? `Según vuestras compras, os hace falta <b>cada ${l} días</b> y así se calculan las sugerencias.`
+    : "Con tres compras, la app calculará cada cuánto os hace falta.");
+}
+function closeSheet(){
+  $("#sheet-bg").classList.remove("open"); $("#sheet").classList.remove("open");
+  document.activeElement?.blur();
+  $("#v-main").inert = false;
+  editId = null;
+  if (lastFocus?.isConnected) lastFocus.focus(); else $("#fab").focus();
+  lastFocus = null;
+}
+
+function showMatches(){
+  const q = norm($("#f-name").value);
+  if (editId || q.length < 2){ $("#f-matches").innerHTML = ""; return; }
+  const found = items.filter(i => norm(i.name).includes(q)).sort(byName).slice(0, 4);
+  $("#f-matches").innerHTML = found.map(i =>
+    `<button type="button" data-id="${i.id}">${i.onList ? "Ya en la lista: " : "Usar "}${esc(i.name)}</button>`).join("");
+}
+
+function save(e){
+  e.preventDefault();
+  const name = $("#f-name").value.trim().replace(/\s+/g, " ");
+  if (!name) return;
+  const mode = $("#sheet").dataset.mode;
+  const recurring = $("#f-rec").checked;
+  const fields = {
+    name: name.charAt(0).toUpperCase() + name.slice(1),
+    category: $("#f-cat").value, qty: $("#f-qty").value.trim(), note: $("#f-note").value.trim(),
+    recurring, freq: recurring ? (freqValue() || null) : null
+  };
+  $("#f-cat").dataset.last = fields.category;
+  const id = editId; closeSheet();
+  cuandoListo(() => guardar(mode, id, name, recurring, fields));
+}
+function guardar(mode, id, name, recurring, fields){
+  if (mode === "edit"){
+    const item = items.find(i => i.id === id); if (!item) return;
+    if (!recurring && !item.onList){ run(api.deleteDoc(ref(id))); return toast(`${fields.name} ya no es habitual`); }
+    return run(api.updateDoc(ref(id), fields));
+  }
+  const onList = mode !== "catalogo";
+  const existing = items.find(i => norm(i.name) === norm(name));
+  if (existing){
+    run(api.updateDoc(ref(existing.id), {...fields, onList: existing.onList || onList, ...(onList && !existing.onList ? stamp() : {})}));
+  } else {
+    run(api.addDoc(col(), {...fields, onList, lastBought: null, ...stamp()}));
+  }
+  toast(onList ? `${fields.name} añadido a la lista` : `${fields.name} guardado en habituales`);
+}
+
+/* ---------- Aviso con deshacer ---------- */
+let toastTimer, undoFn;
+function toast(msg, undo){
+  $("#toast-msg").textContent = msg; undoFn = undo;
+  $("#toast-undo").hidden = !undo; $("#toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").hidden = true, undo ? 5000 : 2200);
+}
+
+/* ---------- Histórico (se lee solo al abrir la pestaña, por tramos) ---------- */
+const PAGE = 60;
+let hist = [], histCursor = null, histEnd = false, histLoading = false;
+
+async function loadHistory(reset){
+  if (histLoading || !api.getDocs) return;
+  histLoading = true;
+  if (reset){ hist = []; histCursor = null; histEnd = false; $("#tab-hist").innerHTML = `<div class="empty">Cargando…</div>`; }
+  try {
+    const {query, collection, orderBy, limit, startAfter, getDocs} = api;
+    const parts = [collection(db, "compras"), orderBy("boughtAt", "desc")];
+    if (histCursor) parts.push(startAfter(histCursor));
+    parts.push(limit(PAGE));
+    const snap = await getDocs(query(...parts));
+    hist.push(...snap.docs.map(d => ({id: d.id, ...d.data()})));
+    if (snap.docs.length) histCursor = snap.docs[snap.docs.length - 1];
+    histEnd = snap.docs.length < PAGE;
+    renderHist();
+  } catch (err) {
+    console.error(err);
+    $("#tab-hist").innerHTML = `<div class="empty"><b>No se puede leer el histórico</b>${err.code === "permission-denied"
+      ? "Falta añadir la colección «compras» en las reglas de Firestore." : "Revisa la conexión y vuelve a abrir esta pestaña."}</div>`;
+  } finally { histLoading = false; }
+}
+
+/* Borra un registro del histórico y lo descuenta del ritmo aprendido del producto. */
+function deleteHist(h){
+  const t = ms(h.boughtAt);
+  const it = items.find(i => i.id === h.itemId);
+  const hRef = api.doc(db, "compras", h.id);
+  const b = api.writeBatch(db);
+  b.delete(hRef);
+  let prev = null;
+  if (it?.recurring && t){
+    const rest = buysOf(it).filter(x => x !== t);
+    prev = {buys: it.buys ?? null, lastBought: it.lastBought ?? null};
+    const upd = {buys: rest};
+    if (ms(it.lastBought) === t) upd.lastBought = rest.length ? api.Timestamp.fromMillis(rest[rest.length - 1]) : null;
+    b.update(ref(it.id), upd);
+  }
+  run(b.commit());
+  hist = hist.filter(x => x.id !== h.id);
+  renderHist();
+  toast(`${h.name} borrado del histórico`, () => {
+    const {id, ...data} = h;
+    const u = api.writeBatch(db);
+    u.set(hRef, data);
+    if (prev) u.update(ref(it.id), prev);
+    run(u.commit());
+    loadHistory(true);
+  });
+}
+
+function weekStart(t){
+  const d = new Date(t); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
+function weekLabel(start){
+  const now = weekStart(Date.now());
+  if (start === now) return "Esta semana";
+  if (start === now - 7 * DAY) return "Semana pasada";
+  const a = new Date(start), b = new Date(start + 6 * DAY);
+  const f = o => new Intl.DateTimeFormat("es-ES", o);
+  return a.getMonth() === b.getMonth()
+    ? `Del ${a.getDate()} al ${b.getDate()} de ${f({month: "long"}).format(b)}`
+    : `Del ${f({day: "numeric", month: "long"}).format(a)} al ${f({day: "numeric", month: "long"}).format(b)}`;
+}
+
+function porDia(list, day){
+  const dias = new Map();
+  for (const h of list){
+    const d = day.format(new Date(ms(h.boughtAt) || Date.now()));
+    if (!dias.has(d)) dias.set(d, []);
+    dias.get(d).push(h);
+  }
+  return dias;
+}
+function renderHist(){
+  const shown = hist.filter(h => {
+    if (qCat && catOf(h.category).id !== qCat) return false;
+    if (qText && !norm(h.name).includes(qText)) return false;
+    return true;
+  });
+  if (!shown.length){
+    $("#tab-hist").innerHTML = hist.length
+      ? `<div class="empty"><b>Sin resultados</b>Ninguna compra cargada coincide con la búsqueda.</div>${hint(0, hist.length)}`
+      : `<div class="empty"><b>Aún no hay compras registradas</b>Cada producto que marquéis como comprado aparecerá aquí, agrupado por semanas.</div>`;
+    return;
+  }
+  const weeks = new Map();
+  for (const h of shown){
+    const w = weekStart(ms(h.boughtAt) || Date.now());
+    if (!weeks.has(w)) weeks.set(w, []);
+    weeks.get(w).push(h);
+  }
+  const day = new Intl.DateTimeFormat("es-ES", {weekday: "long", day: "numeric"});
+  let html = "", n = 0;
+  for (const [w, list] of weeks){
+    const open = n++ < 2 || filtering();   /* resumen plegado a partir de la tercera semana */
+    html += `<details class="week"${open ? " open" : ""}><summary class="week-head">${CHEV}${esc(weekLabel(w))}` +
+      `<span class="n">${list.length} ${list.length === 1 ? "producto" : "productos"}</span></summary>` +
+      [...porDia(list, day)].map(([d, hs]) => `<h3 class="day">${esc(d)}</h3><ul>` + hs.map(h => {
+        const cat = catOf(h.category);
+        return `<li data-item="${esc(h.itemId || "")}" data-hid="${esc(h.id)}">
+          <span class="emo" style="--c:${cat.c}" aria-hidden="true">${cat.e}</span>
+          <button class="body" data-act="hist">
+            <span><span class="name">${esc(h.name)}</span>${h.qty ? `<span class="qty">${esc(h.qty)}</span>` : ""}</span>
+            <span class="meta">${esc(cat.n)}</span></button>
+          ${h.boughtByName ? `<span class="who">${esc(h.boughtByName)}</span>` : ""}
+          <button class="del" data-act="hdel" aria-label="Borrar ${esc(h.name)} del histórico"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+        </li>`;
+      }).join("") + `</ul>`).join("") + `</details>`;
+  }
+  html += hint(shown.length, hist.length);
+  if (!histEnd) html += `<button class="more" data-act="more">Ver compras anteriores</button>`;
+  $("#tab-hist").innerHTML = html;
+}
+
+/* ---------- Eventos ---------- */
+function setTab(t){
+  tab = t;
+  for (const p of ["lista","hab","hist"]) $("#tab-" + p).hidden = p !== t;
+  document.querySelectorAll('[role="tab"]').forEach(b => {
+    const on = b.dataset.tab === t;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+  });
+    if (t === "hist"){
+    if (!listo) $("#tab-hist").innerHTML = `<div class="empty">Cargando…</div>`;
+    cuandoListo(() => { if (tab === "hist") loadHistory(true); });
+  } else paint();
+  $("main").scrollTop = 0;
+}
+
+function clearFilters(){
+  qText = ""; qCat = "";
+  $("#search").value = ""; $("#filter-cat").value = "";
+  $("#search-clear").hidden = true;
+  dirty.lista = dirty.hab = true; paint();
+}
+
+function onMainClick(e){
+  const go = e.target.closest("[data-go]"); if (go) return setTab(go.dataset.go);
+  const btn = e.target.closest("[data-act]"); if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === "clearf") return clearFilters();
+  if (act === "addall") return cuandoListo(() => {
+    const sug = suggestions(); if (!sug.length) return;
+    const b = api.writeBatch(db);
+    sug.forEach(i => b.update(ref(i.id), {onList: true, ...stamp()}));
+    run(b.commit()); toast(`${sug.length} habituales añadidos a la lista`);
+  });
+  if (act === "more") return loadHistory(false);
+  if (act === "hdel"){
+    const h = hist.find(x => x.id === btn.closest("li")?.dataset.hid);
+    return h && deleteHist(h);
+  }
+  if (act === "hist"){
+    const it = items.find(i => i.id === btn.closest("li")?.dataset.item);
+    return it ? openSheet(it) : toast("Este producto ya no está en la lista ni en habituales");
+  }
+  const li = btn.closest("li"); const item = items.find(i => i.id === li?.dataset.id); if (!item) return;
+  if (act === "edit") return openSheet(item);
+  if (act === "buy"){
+    if (li.classList.contains("done")) return; // ya pulsado
+    li.classList.add("done");
+    cuandoListo(() => { const i = porId(item.id); if (i?.onList) buy(i, li); });
+  }
+  if (act === "add") cuandoListo(() => { const i = porId(item.id); if (i && !i.onList) addToList(i); });
+}
+
+function wire(){
+  $("#f-cat").innerHTML = CATS.map(c => `<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join("");
+  $("#filter-cat").innerHTML = `<option value="">Todas</option>` +
+    CATS.map(c => `<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join("");
+
+  $("main").addEventListener("click", onMainClick);
+  /* El evento toggle de <details> no burbujea: se captura. */
+  $("#tab-hab").addEventListener("toggle", e => {
+    const d = e.target.closest("details[data-cat]"); if (!d || filtering()) return;
+    const closed = new Set(store.get("cerradas", "").split(",").filter(Boolean));
+    d.open ? closed.delete(d.dataset.cat) : closed.add(d.dataset.cat);
+    store.set("cerradas", [...closed].join(","));
+  }, true);
+
+  document.querySelectorAll('[role="tab"]').forEach(b => {
+    b.addEventListener("click", () => setTab(b.dataset.tab));
+    b.addEventListener("keydown", e => {
+      const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      const all = [...document.querySelectorAll('[role="tab"]')];
+      const next = all[(all.indexOf(b) + dir + all.length) % all.length];
+      setTab(next.dataset.tab); next.focus();
+    });
+  });
+
+  let tq;
+  $("#search").addEventListener("input", e => {
+    $("#search-clear").hidden = !e.target.value;
+    clearTimeout(tq);
+    tq = setTimeout(() => { qText = norm(e.target.value); dirty.lista = dirty.hab = true; paint(); }, 120);
+  });
+  $("#search-clear").addEventListener("click", () => { clearFilters(); $("#search").focus(); });
+  $("#filter-cat").addEventListener("change", e => {
+    qCat = e.target.value; dirty.lista = dirty.hab = true; paint();
+  });
+
+  $("#fab").addEventListener("click", () => openSheet(null));
+  $("#sheet-bg").addEventListener("click", closeSheet);
+  $("#sh-cancel").addEventListener("click", closeSheet);
+  $("#sheet").addEventListener("submit", save);
+  $("#f-rec").addEventListener("change", syncFreq);
+  $("#f-name").addEventListener("input", showMatches);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("#sheet").classList.contains("open")) closeSheet();
+  });
+  $("#f-matches").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const item = items.find(i => i.id === b.dataset.id); if (!item) return;
+    if (item.onList || $("#sheet").dataset.mode === "catalogo") return openSheet(item);
+    closeSheet(); cuandoListo(() => { const i = porId(item.id); if (i) addToList(i); });
+  });
+  $("#sh-remove").addEventListener("click", () => {
+    const id = editId; closeSheet();
+    cuandoListo(() => {
+      const item = porId(id); if (!item) return;
+      run(item.recurring ? api.updateDoc(ref(id), {onList: false}) : api.deleteDoc(ref(id)));
+      toast(`${item.name} quitado de la lista`);
+    });
+  });
+  $("#sh-delete").addEventListener("click", () => {
+    const item = items.find(i => i.id === editId); if (!item) return;
+    if (!confirm(`¿Borrar «${item.name}» de la lista y de habituales?`)) return;
+    closeSheet();
+    cuandoListo(() => {
+      const actual = porId(item.id); if (!actual) return;
+      const {id, ...data} = actual;
+      run(api.deleteDoc(ref(id)));
+      toast(`${actual.name} borrado`, () => run(api.setDoc(ref(id), data)));
+    });
+  });
+  $("#toast-undo").addEventListener("click", () => { undoFn?.(); $("#toast").hidden = true; });
+  $("#btn-user").addEventListener("click", () => {
+    if (me && auth && confirm(`Has entrado como ${me.name} (${me.email}). ¿Cerrar sesión?`)) api.signOut(auth);
+  });
+  $("#btn-google").addEventListener("click", async () => {
+    $("#login-err").textContent = "";
+    try { await api.signInWithPopup(auth, new api.GoogleAuthProvider()); }
+    catch (err) { $("#login-err").textContent = "No se pudo entrar con Google. Prueba con correo y contraseña. (" + err.code + ")"; }
+  });
+  $("#f-login").addEventListener("submit", async e => {
+    e.preventDefault(); $("#login-err").textContent = "";
+    try { await api.signInWithEmailAndPassword(auth, $("#l-email").value.trim(), $("#l-pass").value); }
+    catch { $("#login-err").textContent = "Correo o contraseña incorrectos."; }
+  });
+  /* Al cerrar el teclado, el iPhone puede dejar la página desplazada: se devuelve a su sitio. */
+  const recolocar = () => setTimeout(() => {
+    if (!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName || "")) window.scrollTo(0, 0);
+  }, 80);
+  document.addEventListener("focusout", recolocar);
+  window.visualViewport?.addEventListener("resize", recolocar);
+
+  const net = () => $("#offline").hidden = navigator.onLine;
+  addEventListener("online", net); addEventListener("offline", net); net();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden){ ocultaDesde = Date.now(); return; }
+    if (me) render();
+    if (ocultaDesde && Date.now() - ocultaDesde > 5000) reconectar();
+  });
+}
+
+wire();
+boot().catch(err => {
+  if (conCopia && me){ // sin red y sin librerías: al menos se puede consultar la lista
+    toast("No se pudo conectar. Ves la última lista guardada; vuelve a abrir la app para hacer cambios.");
+    return console.error(err);
+  }
+  show("#v-login");
+  $("#login-err").textContent = "No se pudo cargar la app. Comprueba la conexión y vuelve a abrirla.";
+  console.error(err);
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
 </body>
 </html>
