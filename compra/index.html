@@ -53,6 +53,11 @@ body{line-height:1.6}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 svg{display:block;flex:none}
+/* Respuesta inmediata al pulsar; con ratón, también al pasar por encima. */
+button:active,summary:active{opacity:.55}
+@media (hover:hover){button:hover:not(:active){opacity:.82}}
+button:disabled{opacity:.6;cursor:default}
+.n,.qty,.badge,.top p{font-variant-numeric:tabular-nums}
 :focus-visible{outline:.1875rem solid var(--ink);outline-offset:.125rem}
 [hidden]{display:none!important}
 h1,h2{line-height:1.15}
@@ -252,6 +257,7 @@ legend{font-size:.875rem;color:var(--muted);font-weight:600;margin-bottom:var(--
 .week{padding:0 0 var(--s2);content-visibility:auto;contain-intrinsic-size:auto 12rem}
 .week-head{display:flex;align-items:center;gap:var(--s1);min-height:var(--tap);margin-bottom:var(--s1);
   list-style:none;font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
+.week-head h2{margin:0;font:inherit;letter-spacing:inherit}
 .week-head::-webkit-details-marker{display:none}
 .week-head .n{font-size:.875rem;font-weight:500;color:var(--muted);margin-left:auto;white-space:nowrap}
 .week-head .chev{color:var(--muted);transition:transform .14s;flex:none}
@@ -686,7 +692,22 @@ function addToList(item){
 function freqValue(){ return document.querySelector('input[name="freq"]:checked')?.value || ""; }
 function syncFreq(){ $("#f-freq").hidden = !$("#f-rec").checked; }
 
+/* Con la ficha abierta, el botón «atrás» del móvil la cierra en vez de salir de la app.
+   Si hay algo escrito sin guardar, se pregunta antes de perderlo. */
+let formInicial = "", saltarAtras = 0;
+const formAhora = () => JSON.stringify(["#f-name","#f-cat","#f-qty","#f-note"].map(q => $(q).value.trim())
+  .concat($("#f-rec").checked, freqValue()));
+const fichaAbierta = () => $("#sheet").classList.contains("open");
+const puedeCerrar = () => formAhora() === formInicial || confirm("Hay cambios sin guardar. ¿Salir y perderlos?");
+const cerrarConAviso = () => { if (fichaAbierta() && puedeCerrar()) closeSheet(); };
+function alVolverAtras(){
+  if (saltarAtras){ saltarAtras--; return; }
+  if (!fichaAbierta()) return;
+  if (puedeCerrar()) closeSheet(true); else history.pushState({ficha: 1}, "");
+}
+
 function openSheet(item){
+  if (!fichaAbierta()) history.pushState({ficha: 1}, "");
   editId = item?.id || null;
   lastFocus = document.activeElement;
   const catalogo = !item && tab === "hab";
@@ -705,6 +726,7 @@ function openSheet(item){
   $("#f-hist").hidden = !note; $("#f-hist").innerHTML = note;
   $("#sh-danger").hidden = !item;
   $("#sh-remove").hidden = !item?.onList;
+  formInicial = formAhora();
   $("#v-main").inert = true;
   $("#sheet-bg").classList.add("open"); $("#sheet").classList.add("open");
   setTimeout(() => (item ? $("#sh-save") : $("#f-name")).focus(), 180);
@@ -718,7 +740,8 @@ function histNote(i){
     ? `Según vuestras compras, os hace falta <b>cada ${l} días</b> y así se calculan las sugerencias.`
     : "Con tres compras, la app calculará cada cuánto os hace falta.");
 }
-function closeSheet(){
+function closeSheet(desdeAtras){
+  if (fichaAbierta() && desdeAtras !== true){ saltarAtras++; history.back(); }
   $("#sheet-bg").classList.remove("open"); $("#sheet").classList.remove("open");
   document.activeElement?.blur();
   $("#v-main").inert = false;
@@ -874,7 +897,7 @@ function renderHist(){
   let html = "", n = 0;
   for (const [w, list] of weeks){
     const open = n++ < 2 || filtering();   /* resumen plegado a partir de la tercera semana */
-    html += `<details class="week"${open ? " open" : ""}><summary class="week-head">${CHEV}${esc(weekLabel(w))}` +
+    html += `<details class="week"${open ? " open" : ""}><summary class="week-head">${CHEV}<h2>${esc(weekLabel(w))}</h2>` +
       `<span class="n">${list.length} ${list.length === 1 ? "producto" : "productos"}</span></summary>` +
       [...porDia(list, day)].map(([d, hs]) => `<h3 class="day">${esc(d)}</h3><ul>` + hs.map(h => {
         const cat = catOf(h.category);
@@ -984,13 +1007,15 @@ function wire(){
   });
 
   $("#fab").addEventListener("click", () => openSheet(null));
-  $("#sheet-bg").addEventListener("click", closeSheet);
-  $("#sh-cancel").addEventListener("click", closeSheet);
+  $("#sheet-bg").addEventListener("click", cerrarConAviso);
+  addEventListener("popstate", alVolverAtras);
+  document.addEventListener("touchstart", () => {}, {passive: true}); // el iPhone lo necesita para mostrar la pulsación
+  $("#sh-cancel").addEventListener("click", () => closeSheet());
   $("#sheet").addEventListener("submit", save);
   $("#f-rec").addEventListener("change", syncFreq);
   $("#f-name").addEventListener("input", showMatches);
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("#sheet").classList.contains("open")) closeSheet();
+    if (e.key === "Escape") cerrarConAviso();
   });
   $("#f-matches").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -1021,15 +1046,25 @@ function wire(){
   $("#btn-user").addEventListener("click", () => {
     if (me && auth && confirm(`Has entrado como ${me.name} (${me.email}). ¿Cerrar sesión?`)) api.signOut(auth);
   });
-  $("#btn-google").addEventListener("click", async () => {
-    $("#login-err").textContent = "";
+  const ocupado = (b, si) => {
+    b.dataset.texto ??= b.textContent;
+    b.disabled = si; b.textContent = si ? "Entrando…" : b.dataset.texto;
+  };
+  $("#btn-google").addEventListener("click", async e => {
+    $("#login-err").textContent = ""; const b = e.currentTarget; ocupado(b, true);
     try { await api.signInWithPopup(auth, new api.GoogleAuthProvider()); }
     catch (err) { $("#login-err").textContent = "No se pudo entrar con Google. Prueba con correo y contraseña. (" + err.code + ")"; }
+    finally { ocupado(b, false); }
   });
   $("#f-login").addEventListener("submit", async e => {
     e.preventDefault(); $("#login-err").textContent = "";
+    const b = e.target.querySelector("[type=submit]"); ocupado(b, true);
     try { await api.signInWithEmailAndPassword(auth, $("#l-email").value.trim(), $("#l-pass").value); }
-    catch { $("#login-err").textContent = "Correo o contraseña incorrectos."; }
+    catch (err) {
+      $("#login-err").textContent = err.code === "auth/network-request-failed"
+        ? "No hay conexión. Compruébala y vuelve a intentarlo." : "Correo o contraseña incorrectos. Revísalos y vuelve a intentarlo.";
+    }
+    finally { ocupado(b, false); }
   });
   /* Al cerrar el teclado, el iPhone puede dejar la página desplazada: se devuelve a su sitio. */
   const recolocar = () => setTimeout(() => {
